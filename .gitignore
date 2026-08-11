@@ -1,0 +1,16 @@
+# Dados locais e relatórios baixados: nunca versionar.
+*.sqlite
+*.sqlite-*
+campo_*/
+auditoria_gideoes/
+downloads/
+cmd/auditoria/seed/*.json
+cmd/auditoria/seed/*.html
+/auditoria
+/auditoria.exe
+dist/
+*.tmp
+app.py
+schema.sql
+docker-compose.yml
+static/

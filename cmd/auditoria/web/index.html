@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gideões Dashboard</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<div id="app" class="app-shell">
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">A</div>
+      <div class="sidebar-brand-text">
+        <strong>Gideões Dashboard</strong>
+        <span>Campo 859 · Uberlândia Sul</span>
+      </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav">
+      <button class="sidebar-link" data-page="painel"><span class="icon">◧</span><span class="label">Painel</span></button>
+
+      <div class="sidebar-group-label">Cadastros</div>
+      <button class="sidebar-link" data-page="table" data-kind="locais"><span class="icon">🏫</span><span class="label">Locais / Escolas</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="igrejas"><span class="icon">⛪</span><span class="label">Igrejas</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="distribuicoes"><span class="icon">📖</span><span class="label">Distribuições</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="visitas"><span class="icon">🗓</span><span class="label">Visitas</span></button>
+
+      <div class="sidebar-group-label">Análises</div>
+      <button class="sidebar-link" data-page="table" data-kind="planning"><span class="icon">♻</span><span class="label">Redistribuição</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="sem_distribuicao"><span class="icon">⚠</span><span class="label">Sem distribuição</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="duplicados"><span class="icon">≈</span><span class="label">Nomes parecidos</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="confrontos"><span class="icon">⇄</span><span class="label">Confrontos</span></button>
+      <button class="sidebar-link" data-page="table" data-kind="inconsistencias"><span class="icon">Σ</span><span class="label">Inconsistências de estoque</span></button>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="sidebar-link" data-page="import"><span class="icon">⇩</span><span class="label">Importar dados do portal</span></button>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <button id="sidebar-toggle" class="icon-btn" aria-label="Menu" title="Mostrar/ocultar menu">≡</button>
+      <div>
+        <div class="topbar-title" id="page-title">Painel</div>
+        <div class="topbar-sub" id="page-subtitle"></div>
+      </div>
+      <div class="topbar-actions" id="page-actions"></div>
+    </header>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <section id="page-painel" class="page">
+          <div class="section kpi-grid" id="cards"></div>
+
+          <div class="section card card-pad">
+            <div class="section-title">Volume anual distribuído</div>
+            <div class="section-sub">Total de NTs informado no relatório anual por exercício.</div>
+            <div class="chart" id="chart"></div>
+          </div>
+
+          <div class="section card card-pad">
+            <div class="section-title">Volume por tipo de local</div>
+            <div class="section-sub">Quantidade de NTs e registros de distribuição individual por categoria.</div>
+            <div id="typeChart"></div>
+          </div>
+        </section>
+
+        <section id="page-table" class="page" hidden>
+          <p class="section-sub" id="explain"></p>
+          <div class="formula-box" id="formula" hidden>Saldo calculado = estoque anterior + enviados + transferências − realizado. Diferença = saldo informado − saldo calculado. Uma diferença é uma inconsistência para revisão, não uma conclusão automática.</div>
+
+          <div id="planningControls" class="card card-pad section" hidden>
+            <div class="toolbar">
+              <div class="field"><label>Período: de</label><input id="planningFrom" type="date" class="input"></div>
+              <div class="field"><label>até</label><input id="planningTo" type="date" class="input"></div>
+              <div class="field">
+                <label>Estoque</label>
+                <select id="planningStock" class="input">
+                  <option value="all">Todos os estoques</option>
+                  <option value="available">Somente com estoque suficiente</option>
+                  <option value="shortage">Sem estoque suficiente</option>
+                  <option value="review">Saldo para revisar</option>
+                </select>
+              </div>
+              <button id="savePlanning" class="btn btn-secondary btn-sm" type="button">Salvar plano revisado</button>
+              <button id="downloadPlanningPDF" class="btn btn-secondary btn-sm" type="button">Baixar PDF</button>
+              <button id="printPlanning" class="btn btn-secondary btn-sm" type="button">Imprimir plano / salvar PDF</button>
+            </div>
+            <p class="section-sub mt-0" style="margin-top:10px">“Disponível” considera o intervalo do manual e a data final selecionada. “Estoque suficiente” compara a média histórica do local com o saldo disponível indicado no relatório mais recente. A equipe é estimada com 100 NTs por hora por pessoa e 50 minutos por distribuição: aproximadamente 83 NTs por pessoa.</p>
+          </div>
+
+          <div class="card card-pad section">
+            <div class="toolbar">
+              <div class="field grow"><label>Buscar</label><input id="q" class="input" placeholder="Nome, endereço ou descrição"></div>
+              <div class="field"><label>Exercício</label><select id="exercise" class="input"><option value="">Todos</option></select></div>
+              <div class="field"><label>Status</label><select id="statusFilter" class="input"><option value="">Todos</option><option value="active">Ativos / aprovados</option><option value="inactive">Inativos / não ativos</option></select></div>
+              <div class="field"><label>Tipo</label><select id="typeFilter" class="input"><option value="">Todos</option></select></div>
+            </div>
+          </div>
+
+          <div class="card section">
+            <div class="table-scroll">
+              <table>
+                <thead id="head"></thead>
+                <tbody id="rows"></tbody>
+                <tfoot id="foot"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="pagination">
+            <button id="prev" class="btn btn-secondary btn-sm">Anterior</button>
+            <span id="pageinfo" class="muted" style="font-size:12.5px"></span>
+            <button id="next" class="btn btn-secondary btn-sm">Próxima</button>
+          </div>
+        </section>
+
+        <section id="page-import" class="page auth-screen" hidden style="min-height:auto;padding:40px 0">
+          <div class="card auth-card">
+            <div class="auth-header">
+              <div class="auth-avatar">⇩</div>
+              <h1>Importar dados do portal</h1>
+              <p>Entre com as credenciais do portal Gideões para buscar e importar os relatórios mais recentes. Isso é opcional — o painel já funciona com os dados atuais.</p>
+            </div>
+            <div class="auth-form">
+              <div class="field"><label>Usuário / CPF</label><input id="user" class="input" placeholder="Usuário ou CPF" autocomplete="off"></div>
+              <div class="field"><label>Senha</label><input id="pass" type="password" class="input" placeholder="••••••••" autocomplete="off"></div>
+              <div class="auth-row">
+                <div class="field"><label>Campo</label><input id="field" class="input" value="859"></div>
+                <div class="field"><label>Exercício inicial</label><input id="from" type="number" class="input" value="2020" min="2000"></div>
+              </div>
+              <div class="field"><label>Exercício final</label><input id="to" type="number" class="input" value="2026" min="2000"></div>
+              <button id="extract" class="btn btn-block">Entrar e importar dados</button>
+              <p class="auth-status" id="status"></p>
+              <p class="auth-skip"><a href="#" id="skip-import">Pular e ver o painel com os dados atuais →</a></p>
+              <div class="auth-note"><span>🔒</span><span>Suas credenciais são usadas somente durante esta consulta ao portal e não ficam salvas em nenhum lugar.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-config" class="page auth-screen" hidden style="min-height:auto;padding:40px 0">
+          <div class="card auth-card">
+            <div class="auth-header"><div class="auth-avatar">⚙</div><h1>Configurar planejamento</h1><p>Defina o alvo total, o ano gideônico, o recesso e as regras que serão usadas para distribuir nos locais elegíveis.</p></div>
+            <div class="auth-form">
+              <div class="field"><label>Campo</label><input id="cfgField" class="input" value="859"></div>
+              <div class="auth-row"><div class="field"><label>Início do ano gideônico</label><input id="cfgYearStart" type="date" class="input"></div><div class="field"><label>Fim do ano gideônico</label><input id="cfgYearEnd" type="date" class="input"></div></div>
+              <div class="auth-row"><div class="field"><label>Início do recesso</label><input id="cfgRecessStart" type="date" class="input"></div><div class="field"><label>Fim do recesso</label><input id="cfgRecessEnd" type="date" class="input"></div></div>
+              <div class="auth-row"><div class="field"><label>Alvo total de NTs</label><input id="cfgTarget" type="number" min="0" class="input"></div><div class="field"><label>Distribuições mensais desejadas</label><input id="cfgMonthly" type="number" min="0" class="input"></div></div>
+              <label class="check-row"><input id="cfgSplit" type="checkbox" checked> Alternar as distribuições entre Gideões e Auxiliares</label>
+              <p class="auth-note">O alvo total permanece único. O número mensal é de distribuições: por exemplo, 4 distribuições mensais geram 2 para Gideões e 2 para Auxiliares, quando houver locais permitidos para Auxiliares.</p>
+              <div class="field"><label>Tipos e intervalos (dias)</label><textarea id="cfgRules" class="input" rows="4" placeholder='{"escola":1095,"universidade":1095,"hotel":182,"hospital":30,"clinica":91}'></textarea><small class="muted">Padrão do manual: escola/reposição geral 3 anos, hospital mensal, hotel semestral, clínica trimestral, forças armadas/presídios/escritórios anual.</small></div>
+              <p class="auth-note">As Auxiliares serão consideradas somente nas áreas permitidas pelo material oficial. As regras e intervalos poderão ser ajustados posteriormente.</p>
+              <button id="saveConfig" class="btn btn-block">Salvar configuração e abrir painel</button><p id="configStatus" class="auth-status"></p>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="sidebar-backdrop" class="drawer-backdrop" style="z-index:55"></div>
+
+<div id="backdrop" class="drawer-backdrop"></div>
+<aside id="drawer" class="drawer">
+  <div class="drawer-title-row">
+    <h2 id="drawer-title">Detalhes</h2>
+    <button id="close" class="drawer-close" aria-label="Fechar painel" title="Fechar">×</button>
+  </div>
+  <div id="drawer-body" class="muted">Selecione um local na aba de cadastros.</div>
+</aside>
+
+<script src="/app.js"></script>
+</body>
+</html>
